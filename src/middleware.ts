@@ -1,7 +1,11 @@
-import { authMiddleware } from "@clerk/nextjs";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-export default authMiddleware({
-  publicRoutes: ["/api/webhooks(.*)"],
+// Webhook routes are public; all other matched routes are protected
+const isPublicRoute = createRouteMatcher(["/api/webhooks(.*)"]);
+
+export default clerkMiddleware(async (auth, req) => {
+  if (isPublicRoute(req)) return;
+  await auth.protect();
 });
 
 export const config = {
